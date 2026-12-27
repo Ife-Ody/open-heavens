@@ -6,7 +6,7 @@ A native SwiftUI port of the Open Heavens web app. It keeps the web app's design
 
 - Devotional reader (`/[date]`): memory verse, reading, message, key point, Bible-in-one-year and the day's hymn, with Previous/Next day and a calendar picker (2023–2026)
 - Every scripture reference in a devotional is tappable and opens the Bible at that passage with the verses selected, like the web's Bible dialog
-- Bible tab: KJV, NET and ASV readers with version and book/chapter pickers, verse selection, Previous/Next chapter, and the "gen 1:3" style search
+- Bible tab: KJV, NET and ASV readers with a version picker, a book list that expands into chapters and then verses (traditional or A–Z order, verse step optional), recent passages, Previous/Next chapter, and the "gen 1:3" style search
 - Hymns Directory with search, YouTube embed per hymn and lyrics at the chosen text size; edge swipe goes back to the list
 - Settings, from the dock on every tab: text size slider with a live preview, and a light / dark / system switch
 

@@ -12,6 +12,9 @@ struct BibleReaderView: View {
     @State private var showingBookPicker = false
     @State private var showingChapterPicker = false
     @State private var showingSearch = false
+    /// The verse just picked, tinted briefly so the eye lands on it.
+    @State private var highlightedVerse: Int?
+    @State private var highlightTask: Task<Void, Never>?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -30,8 +33,7 @@ struct BibleReaderView: View {
                         .padding(.vertical, 16)
                         .id("top")
                 }
-                .onChange(of: bible.chapter) { _, _ in proxy.scrollTo("top", anchor: .top) }
-                .onChange(of: bible.book) { _, _ in proxy.scrollTo("top", anchor: .top) }
+                .onChange(of: bible.navigationCount) { _, _ in scrollToPassage(proxy) }
                 .sensoryFeedback(.selection, trigger: bible.chapter)
             }
             footer
@@ -42,13 +44,30 @@ struct BibleReaderView: View {
             VersionPicker()
         }
         .sheet(isPresented: $showingBookPicker) {
-            BookChapterPicker(mode: .bookAndChapter)
+            BookChapterPicker(expandsCurrentBook: false)
         }
         .sheet(isPresented: $showingChapterPicker) {
-            BookChapterPicker(mode: .chapterOnly)
+            BookChapterPicker(expandsCurrentBook: true)
         }
         .sheet(isPresented: $showingSearch) {
             BibleSearchSheet()
+        }
+    }
+
+    /// To the top of the chapter, or to the verse that was picked.
+    private func scrollToPassage(_ proxy: ScrollViewProxy) {
+        highlightTask?.cancel()
+        highlightedVerse = nil
+        proxy.scrollTo("top", anchor: .top)
+        guard let verse = bible.targetVerse else { return }
+        let id = BibleStore.Verse.id(book: bible.book, chapter: bible.chapter, verse: verse)
+        highlightTask = Task { @MainActor in
+            // Verse 1 is already in view under the chapter title.
+            if verse > 1 { proxy.scrollTo(id, anchor: UnitPoint(x: 0.5, y: 0.1)) }
+            highlightedVerse = verse
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.6)) { highlightedVerse = nil }
         }
     }
 
@@ -151,6 +170,12 @@ struct BibleReaderView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .textSelection(.enabled)
+                .background {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(Theme.selection.opacity(verse.verse == highlightedVerse ? 0.35 : 0))
+                        .padding(.horizontal, -8)
+                        .padding(.vertical, -4)
+                }
             }
 
             if verses.isEmpty {

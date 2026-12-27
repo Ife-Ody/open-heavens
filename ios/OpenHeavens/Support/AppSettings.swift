@@ -32,6 +32,21 @@ enum Appearance: String, CaseIterable, Identifiable {
     }
 }
 
+/// How the Bible picker lists the books.
+enum BookOrder: String, CaseIterable, Identifiable {
+    case traditional
+    case alphabetical
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .traditional: return "Traditional"
+        case .alphabetical: return "Alphabetical"
+        }
+    }
+}
+
 /// User preferences, persisted in UserDefaults. Mirrors the web app's settings context
 /// (font size 12–32px in steps of 2, default 24px; theme light/dark/system; Bible version).
 @Observable
@@ -53,12 +68,23 @@ final class AppSettings {
         didSet { defaults.set(bibleVersion, forKey: Keys.bibleVersion) }
     }
 
+    var bookOrder: BookOrder {
+        didSet { defaults.set(bookOrder.rawValue, forKey: Keys.bookOrder) }
+    }
+
+    /// Whether the Bible picker asks for a verse after the chapter.
+    var verseSelection: Bool {
+        didSet { defaults.set(verseSelection, forKey: Keys.verseSelection) }
+    }
+
     private let defaults: UserDefaults
 
     private enum Keys {
         static let fontSize = "settings.fontSize"
         static let appearance = "settings.appearance"
         static let bibleVersion = "settings.bibleVersion"
+        static let bookOrder = "settings.bookOrder"
+        static let verseSelection = "settings.verseSelection"
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -69,6 +95,8 @@ final class AppSettings {
         fontSize = stored == 0 ? Self.defaultFontSize : min(max(snapped, Self.minFontSize), Self.maxFontSize)
         appearance = Appearance(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system
         bibleVersion = defaults.string(forKey: Keys.bibleVersion) ?? "kjv"
+        bookOrder = BookOrder(rawValue: defaults.string(forKey: Keys.bookOrder) ?? "") ?? .traditional
+        verseSelection = defaults.object(forKey: Keys.verseSelection) as? Bool ?? true
     }
 
     func increaseFontSize() {
