@@ -12,20 +12,12 @@ import {
   PopoverTrigger,
 } from "@repo/ui/components/popover";
 import { ScrollArea } from "@repo/ui/components/scroll-area";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@repo/ui/components/select";
 import { cn } from "@repo/ui/lib/utils";
 import { ArrowLeft, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { useBibleDialog } from "@/app/context/bible-context";
 import { useSettings } from "@/app/context/settings-context";
-
-const versions = ["kjv", "net", "asv"] as const;
+import { VersionPicker } from "./version-picker";
 
 const books = [
   "Genesis",
@@ -285,23 +277,7 @@ export function BibleHeader({ className }: { className?: string }) {
       )}
     >
       <div className="flex items-center">
-        <Select
-          value={bible.version}
-          onValueChange={(value) => {
-            setVersion(value);
-          }}
-        >
-          <SelectTrigger className="w-20 h-8 rounded-r-none max-w-max">
-            <SelectValue placeholder="Select Version" />
-          </SelectTrigger>
-          <SelectContent>
-            {versions.map((v) => (
-              <SelectItem key={v} value={v}>
-                {v.toUpperCase()}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <VersionPicker version={bible.version} onSelect={setVersion} />
 
         <Popover open={bookPopoverOpen} onOpenChange={setBookPopoverOpen}>
           <PopoverTrigger asChild>

@@ -8,6 +8,7 @@ struct BibleReaderView: View {
 
     var showsCloseButton: Bool
 
+    @State private var showingVersionPicker = false
     @State private var showingBookPicker = false
     @State private var showingChapterPicker = false
     @State private var showingSearch = false
@@ -37,6 +38,9 @@ struct BibleReaderView: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 12)
         }
+        .sheet(isPresented: $showingVersionPicker) {
+            VersionPicker()
+        }
         .sheet(isPresented: $showingBookPicker) {
             BookChapterPicker(mode: .bookAndChapter)
         }
@@ -54,16 +58,13 @@ struct BibleReaderView: View {
     /// corners would never match a bordered button's radius), only hairlines between controls.
     private var header: some View {
         HStack(spacing: 0) {
-            Menu {
-                Picker("Version", selection: Binding(get: { settings.bibleVersion }, set: { settings.bibleVersion = $0 })) {
-                    ForEach(bible.store?.versions ?? []) { version in
-                        Text(version.shortName).tag(version.code)
-                    }
-                }
+            Button {
+                showingVersionPicker = true
             } label: {
                 headerLabel(settings.bibleVersion.uppercased())
             }
             .buttonStyle(HeaderControlStyle())
+            .accessibilityLabel("Bible version, \(settings.bibleVersion.uppercased())")
 
             headerDivider
 

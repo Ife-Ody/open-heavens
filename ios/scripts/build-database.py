@@ -139,7 +139,9 @@ def build_bible():
           code TEXT PRIMARY KEY,
           name TEXT NOT NULL,
           shortName TEXT NOT NULL,
-          copyright TEXT
+          copyright TEXT,
+          publisher TEXT,
+          year TEXT
         );
         CREATE TABLE books (
           number INTEGER PRIMARY KEY,
@@ -164,8 +166,11 @@ def build_bible():
             data = json.load(f)
         meta = data["metadata"]
         out.execute(
-            "INSERT INTO versions VALUES (?, ?, ?, ?)",
-            (code, meta.get("name") or code.upper(), meta.get("shortname") or code.upper(), meta.get("copyright_statement")),
+            "INSERT INTO versions VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                code, meta.get("name") or code.upper(), meta.get("shortname") or code.upper(),
+                meta.get("copyright_statement"), meta.get("publisher"), meta.get("year"),
+            ),
         )
         out.executemany(
             "INSERT OR IGNORE INTO verses VALUES (?, ?, ?, ?, ?)",
