@@ -18,6 +18,14 @@ export type VerseSelector = number | number[] | VerseRange;
 
 export type Version = "kjv" | "net" | "asv";
 
+export interface VersionInfo {
+  code: Version;
+  name: string;
+  shortName: string;
+  publisher?: string | null;
+  year?: string | null;
+}
+
 export interface Bible {
   metadata: {
     name: string;

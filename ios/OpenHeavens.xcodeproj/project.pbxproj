@@ -49,6 +49,7 @@
 		F63E4B7424E333BB15EBF97C /* Inter-Italic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E544B74AE6C232B32258977D /* Inter-Italic.ttf */; };
 		FAA19341D2E9B1A39954E934 /* LICENSE-Inter.txt in Resources */ = {isa = PBXBuildFile; fileRef = BC48B4D3DFD6B37966C935BD /* LICENSE-Inter.txt */; };
 		FEAD77BD215C226183D2CFD4 /* BibleReaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73A89FDFC771AEAC9762ECF4 /* BibleReaderView.swift */; };
+		A71C90E25D8F4B3687E4F2C5 /* VersionPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1B7A94C03D42F6A8B96D10 /* VersionPicker.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -96,6 +97,7 @@
 		F0D656E51C85961A0A1D0E67 /* AudioPlayerBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayerBar.swift; sourceTree = "<group>"; };
 		F1B368032E02454FA9AC801E /* BibleState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BibleState.swift; sourceTree = "<group>"; };
 		F84A19257FE51B8C3491B983 /* SQLiteDatabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SQLiteDatabase.swift; sourceTree = "<group>"; };
+		5E1B7A94C03D42F6A8B96D10 /* VersionPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionPicker.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -130,6 +132,7 @@
 				3591656BF5C67F8883D783A5 /* BibleScreen.swift */,
 				894842EE88D2A6372B8DFAD8 /* BibleSearchSheet.swift */,
 				9005B2CAB4232C04AF1818D6 /* BookChapterPicker.swift */,
+				5E1B7A94C03D42F6A8B96D10 /* VersionPicker.swift */,
 			);
 			path = Bible;
 			sourceTree = "<group>";
@@ -365,6 +368,7 @@
 				D4CFA7C6A1833CD12024BAA4 /* SettingsSheet.swift in Sources */,
 				A9D12E59C41937D9994B001D /* TabSelection.swift in Sources */,
 				A8B5B6055B222B25F4781800 /* Theme.swift in Sources */,
+				A71C90E25D8F4B3687E4F2C5 /* VersionPicker.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

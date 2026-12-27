@@ -1,12 +1,22 @@
 import { versions } from "./en";
-import type { BibleVerse, VerseSelector } from "./types";
+import type { BibleVerse, Version, VersionInfo, VerseSelector } from "./types";
 
 export type {
   BibleVerse,
   BibleVersion,
+  Version,
+  VersionInfo,
   VerseRange,
   VerseSelector,
 } from "./types";
+
+/** The available versions, in display order, without their verses. */
+export const bibleVersions: VersionInfo[] = (
+  Object.keys(versions) as Version[]
+).map((code) => {
+  const { name, shortname, publisher, year } = versions[code].metadata;
+  return { code, name, shortName: shortname, publisher, year };
+});
 
 export class Bible {
   version: string = "kjv";

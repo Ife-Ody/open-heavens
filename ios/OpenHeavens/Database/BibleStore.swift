@@ -7,7 +7,12 @@ final class BibleStore {
         let code: String
         let name: String
         let shortName: String
+        let publisher: String?
+        let year: String?
         var id: String { code }
+
+        /// "Biblical Studies Press, L.L.C. · 1996-2016", or just the year for versions without a publisher.
+        var caption: String { [publisher, year].compactMap { $0 }.joined(separator: " · ") }
     }
 
     struct Book: Identifiable, Hashable {
@@ -40,9 +45,15 @@ final class BibleStore {
 
     init(databaseURL: URL) throws {
         db = try SQLiteDatabase(path: databaseURL.path)
-        versions = try db.query("SELECT code, name, shortName FROM versions ORDER BY rowid").compactMap { row in
+        versions = try db.query("SELECT code, name, shortName, publisher, year FROM versions ORDER BY rowid").compactMap { row in
             guard let code = row.string("code") else { return nil }
-            return Version(code: code, name: row.string("name") ?? code, shortName: row.string("shortName") ?? code.uppercased())
+            return Version(
+                code: code,
+                name: row.string("name") ?? code,
+                shortName: row.string("shortName") ?? code.uppercased(),
+                publisher: row.string("publisher"),
+                year: row.string("year")
+            )
         }
         books = try db.query("SELECT number, name, testament, chapters FROM books ORDER BY number").compactMap { row in
             guard let number = row.int("number"), let name = row.string("name") else { return nil }
