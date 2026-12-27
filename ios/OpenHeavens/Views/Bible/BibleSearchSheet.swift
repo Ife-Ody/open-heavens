@@ -16,14 +16,6 @@ struct BibleSearchSheet: View {
         case empty
     }
 
-    private var placeholder: String {
-        switch parsed {
-        case .verses(let book, let chapter, _): return "Enter verse number (e.g., \(book.name) \(chapter):1)..."
-        case .chapters(let book, _): return "Enter chapter number (e.g., \(book.name) 1)..."
-        default: return "Search for a book (e.g., 'gen' for Genesis)..."
-        }
-    }
-
     private var parsed: Results {
         guard let store = bible.store else { return .empty }
         let text = query.trimmingCharacters(in: .whitespaces)
@@ -54,54 +46,43 @@ struct BibleSearchSheet: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(Theme.mutedForeground)
-                TextField(placeholder, text: $query)
-                    .font(.inter(16))
-                    .foregroundStyle(Theme.foreground)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                    .focused($focused)
-                    .submitLabel(.go)
-                    .onSubmit { submit() }
-            }
-            .padding(12)
-            Rectangle().fill(Theme.border).frame(height: 1)
-
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    switch parsed {
-                    case .books(let books):
-                        groupHeading("Books")
-                        ForEach(books) { book in
-                            row(book.name) { query = "\(book.name) " }
-                        }
-                    case .chapters(let book, let chapters):
-                        groupHeading("Chapters in \(book.name)")
-                        ForEach(chapters, id: \.self) { chapter in
-                            row("\(book.name) \(chapter)") { select(book: book, chapter: chapter) }
-                        }
-                    case .verses(let book, let chapter, let verses):
-                        groupHeading("Chapter")
-                        row("\(book.name) \(chapter)", subtitle: "View entire chapter") { select(book: book, chapter: chapter) }
-                        groupHeading("Verses in \(book.name) \(chapter)")
-                        ForEach(verses) { verse in
-                            row("\(book.name) \(chapter):\(verse.verse)", subtitle: verse.text) {
-                                select(book: book, chapter: chapter, verse: verse.verse)
-                            }
-                        }
-                    case .empty:
-                        Text("No results found.")
-                            .font(.inter(14))
-                            .foregroundStyle(Theme.mutedForeground)
-                            .frame(maxWidth: .infinity)
-                            .padding(24)
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0) {
+                switch parsed {
+                case .books(let books):
+                    groupHeading("Books")
+                    ForEach(books) { book in
+                        row(book.name) { query = "\(book.name) " }
                     }
+                case .chapters(let book, let chapters):
+                    groupHeading("Chapters in \(book.name)")
+                    ForEach(chapters, id: \.self) { chapter in
+                        row("\(book.name) \(chapter)") { select(book: book, chapter: chapter) }
+                    }
+                case .verses(let book, let chapter, let verses):
+                    groupHeading("Chapter")
+                    row("\(book.name) \(chapter)", subtitle: "View entire chapter") { select(book: book, chapter: chapter) }
+                    groupHeading("Verses in \(book.name) \(chapter)")
+                    ForEach(verses) { verse in
+                        row("\(book.name) \(chapter):\(verse.verse)", subtitle: verse.text) {
+                            select(book: book, chapter: chapter, verse: verse.verse)
+                        }
+                    }
+                case .empty:
+                    Text("No results found.")
+                        .font(.inter(14))
+                        .foregroundStyle(Theme.mutedForeground)
+                        .frame(maxWidth: .infinity)
+                        .padding(24)
                 }
-                .padding(.vertical, 4)
             }
+            .padding(.top, 8)
+            .padding(.bottom, 4)
         }
+        .scrollDismissesKeyboard(.interactively)
+        // Keeps rows clear of the grabber while they scroll.
+        .padding(.top, 20)
+        .safeAreaInset(edge: .bottom, spacing: 0) { searchBar }
         .background(Theme.background)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
@@ -113,26 +94,77 @@ struct BibleSearchSheet: View {
         }
     }
 
+    /// Floats over the bottom of the list, within thumb reach, and rides up with the keyboard.
+    private var searchBar: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 18))
+                    .foregroundStyle(Theme.mutedForeground)
+                TextField("Search books (e.g. gen 1:3)", text: $query)
+                    .font(.inter(16))
+                    .foregroundStyle(Theme.foreground)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .focused($focused)
+                    .submitLabel(.go)
+                    .onSubmit { submit() }
+            }
+            .padding(.horizontal, 16)
+            .frame(height: 48)
+            .background(Theme.elevated, in: Capsule())
+            .overlay(Capsule().stroke(Theme.border, lineWidth: 1))
+            .contentShape(Capsule())
+            .onTapGesture { focused = true }
+
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(Theme.foreground)
+                    .frame(width: 48, height: 48)
+                    .background(Theme.elevated, in: Circle())
+                    .overlay(Circle().stroke(Theme.border, lineWidth: 1))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(LinkButtonStyle())
+            .accessibilityLabel("Close")
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .padding(.bottom, 10)
+        // Rows fade out behind the bar instead of showing through around it.
+        .background {
+            LinearGradient(
+                colors: [Theme.background.opacity(0), Theme.background],
+                startPoint: .top,
+                endPoint: .center
+            )
+            .ignoresSafeArea(edges: .bottom)
+        }
+    }
+
     private func groupHeading(_ title: String) -> some View {
         Text(title)
             .font(.inter(12, weight: .medium))
             .foregroundStyle(Theme.mutedForeground)
-            .padding(.horizontal, 12)
-            .padding(.top, 10)
-            .padding(.bottom, 4)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 6)
     }
 
     private func row(_ title: String, subtitle: String? = nil, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.inter(14)).foregroundStyle(Theme.foreground)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.inter(16)).foregroundStyle(Theme.foreground)
                 if let subtitle {
                     Text(subtitle).font(.inter(14)).foregroundStyle(Theme.mutedForeground).lineLimit(3)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
             .contentShape(Rectangle())
         }
         .buttonStyle(GhostButtonStyle(size: 0))
