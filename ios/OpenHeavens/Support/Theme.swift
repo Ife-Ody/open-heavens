@@ -15,6 +15,8 @@ enum Theme {
     static let border = dynamic(light: 0xE5E5E5, dark: 0x262626)
     /// A raised surface on top of `secondary` (the thumb of a segmented switch).
     static let elevated = dynamic(light: 0xFFFFFF, dark: 0x3A3A3A)
+    /// Number tiles and the current row in the Bible picker; `secondary` is invisible on the light background.
+    static let tile = dynamic(light: 0xE8E8E8, dark: 0x2A2A2A)
     /// `selection:bg-orange-400` / `dark:selection:bg-orange-900/50`
     static let selection = dynamic(light: 0xFB923C, dark: 0x7C2D12)
 

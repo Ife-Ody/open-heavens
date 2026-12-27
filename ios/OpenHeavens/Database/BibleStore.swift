@@ -23,13 +23,19 @@ final class BibleStore {
         let chapter: Int
         let verse: Int
         let text: String
-        var id: String { "\(book.number)-\(chapter)-\(verse)" }
+        var id: String { Self.id(book: book, chapter: chapter, verse: verse) }
         var reference: String { "\(book.name) \(chapter):\(verse)" }
+
+        static func id(book: Book, chapter: Int, verse: Int) -> String {
+            "\(book.number)-\(chapter)-\(verse)"
+        }
     }
 
     private let db: SQLiteDatabase
     let versions: [Version]
     let books: [Book]
+    /// A–Z by name with the number last, so 1 and 2 Samuel sit together under S.
+    let booksAlphabetically: [Book]
     private let booksByName: [String: Book]
 
     init(databaseURL: URL) throws {
@@ -42,7 +48,16 @@ final class BibleStore {
             guard let number = row.int("number"), let name = row.string("name") else { return nil }
             return Book(number: number, name: name, testament: row.string("testament") ?? "", chapters: row.int("chapters") ?? 1)
         }
+        booksAlphabetically = books.sorted { lhs, rhs in
+            let left = Self.sortKey(lhs.name), right = Self.sortKey(rhs.name)
+            return left == right ? lhs.number < rhs.number : left < right
+        }
         booksByName = Dictionary(uniqueKeysWithValues: books.map { ($0.name, $0) })
+    }
+
+    /// "2 Samuel" -> "Samuel"
+    private static func sortKey(_ name: String) -> String {
+        String(name.drop { $0.isNumber || $0 == " " })
     }
 
     static func loadBundled() -> Result<BibleStore, Error> {
@@ -81,6 +96,15 @@ final class BibleStore {
         guard !selection.isEmpty else { return all }
         let wanted = Set(selection)
         return all.filter { wanted.contains($0.verse) }
+    }
+
+    /// The verses that exist in a chapter. Not simply 1...last: the NET leaves some numbers out.
+    func verseNumbers(version: String, book: Book, chapter: Int) -> [Int] {
+        let rows = (try? db.query(
+            "SELECT verse FROM verses WHERE version = ? AND book = ? AND chapter = ? ORDER BY verse",
+            [.text(version), .integer(Int64(book.number)), .integer(Int64(chapter))]
+        )) ?? []
+        return rows.compactMap { $0.int("verse") }
     }
 
     func maxVerse(version: String, book: Book, chapter: Int) -> Int {

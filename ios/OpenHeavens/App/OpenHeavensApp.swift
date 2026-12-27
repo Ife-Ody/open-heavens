@@ -2,14 +2,16 @@ import SwiftUI
 
 @main
 struct OpenHeavensApp: App {
-    @State private var settings = AppSettings()
+    @State private var settings: AppSettings
     @State private var bibleState: BibleState
     private let devotionalStore = DevotionalStore.loadBundled()
     private let bibleStore = BibleStore.loadBundled()
 
     init() {
         let bible = BibleStore.loadBundled()
-        _bibleState = State(initialValue: BibleState(store: try? bible.get()))
+        let settings = AppSettings()
+        _settings = State(initialValue: settings)
+        _bibleState = State(initialValue: BibleState(store: try? bible.get(), settings: settings))
     }
 
     var body: some Scene {
